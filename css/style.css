@@ -1,0 +1,6 @@
+.navbar-viveiro { background-color: #14532d; }
+.rodape-viveiro { background-color: #14532d; color: #ffffff; }
+body { background-color: #f4f8f4; }
+.card.modo-edicao { border: 2px solid #b45309; background-color: #fff8e6; }
+.preco-original { text-decoration: line-through; color: #495057; }
+.preco-final { font-weight: bold; color: #14532d; font-size: 1.2rem; }

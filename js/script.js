@@ -335,7 +335,7 @@ botaoConfirmarExclusao.addEventListener("click", function () {
   atualizarCatalogo();
 });
 
-// ---------- Busca e filtro ----------
+// ---------- Busca e filtra ----------
 
 campoBusca.addEventListener("input", atualizarCatalogo);
 filtroCategoria.addEventListener("change", atualizarCatalogo);

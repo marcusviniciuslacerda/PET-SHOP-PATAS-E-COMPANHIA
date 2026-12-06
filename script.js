@@ -1,19 +1,23 @@
-const categoriasPermitidas = ["Ornamentais", "Temperos", "Horta"];
+const categoriasPermitidas = ["Brinquedos", "Alimentação", "Acessórios"];
 
+// array com os produtos, começa com os 4 da ficha (ids 1 a 4)
 let produtos = [
-  { id: 1, nome: "Muda ornamental pequena", categoria: "Ornamentais", ambiente: "Interno", preco: 20, desconto: 10 },
-  { id: 2, nome: "Muda ornamental grande", categoria: "Ornamentais", ambiente: "Externo", preco: 40, desconto: 25 },
-  { id: 3, nome: "Manjericão em vaso", categoria: "Temperos", ambiente: "Externo", preco: 12, desconto: 0 },
-  { id: 4, nome: "Kit de sementes", categoria: "Horta", ambiente: "Externo", preco: 16, desconto: 50 }
+  { id: 1, nome: "Bola de borracha", categoria: "Brinquedos", especie: "Cães", preco: 20, desconto: 10 },
+  { id: 2, nome: "Bola com guizo", categoria: "Brinquedos", especie: "Gatos", preco: 16, desconto: 25 },
+  { id: 3, nome: "Ração para adultos", categoria: "Alimentação", especie: "Cães", preco: 80, desconto: 5 },
+  { id: 4, nome: "Coleira ajustável", categoria: "Acessórios", especie: "Cães", preco: 30, desconto: 0 }
 ];
+// o próximo cadastro é o id 5, e esse número só aumenta (não repete id)
 let proximoId = 5;
+// guarda o id do produto que tá sendo editado (null = tô cadastrando)
 let idEmEdicao = null;
+// guarda o id do produto que vai ser excluído no modal
 let idParaExcluir = null;
 
 const formulario = document.getElementById("formulario-produto");
 const campoNome = document.getElementById("campo-nome");
 const campoCategoria = document.getElementById("campo-categoria");
-const campoAmbiente = document.getElementById("campo-ambiente");
+const campoEspecie = document.getElementById("campo-especie");
 const campoPreco = document.getElementById("campo-preco");
 const campoDesconto = document.getElementById("campo-desconto");
 const campoBusca = document.getElementById("campo-busca");
@@ -42,17 +46,19 @@ function mostrarAviso(texto, tipo) {
   areaAviso.append(aviso);
 }
 
+// põe a classe is-invalid no campo e escreve o erro do lado dele
 function mostrarErro(campo, idErro, mensagem) {
   campo.classList.add("is-invalid");
   document.getElementById(idErro).textContent = mensagem;
 }
 
+// tira o vermelho e as mensagens de erro dos campos
 function limparErros() {
-  const campos = [campoNome, campoCategoria, campoAmbiente, campoPreco, campoDesconto];
+  const campos = [campoNome, campoCategoria, campoEspecie, campoPreco, campoDesconto];
   for (const campo of campos) {
     campo.classList.remove("is-invalid");
   }
-  const erros = ["erro-nome", "erro-categoria", "erro-ambiente", "erro-preco", "erro-desconto"];
+  const erros = ["erro-nome", "erro-categoria", "erro-especie", "erro-preco", "erro-desconto"];
   for (const idErro of erros) {
     document.getElementById(idErro).textContent = "";
   }
@@ -60,6 +66,7 @@ function limparErros() {
 
 // ---------- Leitura e validação ----------
 
+// se o campo tá vazio devolve NaN, pra não virar zero
 function lerNumero(campo) {
   const texto = campo.value.trim();
   if (texto === "") {
@@ -68,6 +75,7 @@ function lerNumero(campo) {
   return Number(texto);
 }
 
+// confere todos os campos antes de cadastrar; se tiver erro devolve null e não cadastra
 function validarFormulario() {
   limparErros();
   let valido = true;
@@ -75,7 +83,7 @@ function validarFormulario() {
 
   const nome = campoNome.value.trim();
   const categoria = campoCategoria.value;
-  const ambiente = campoAmbiente.value.trim();
+  const especie = campoEspecie.value.trim();
   const preco = lerNumero(campoPreco);
   const desconto = lerNumero(campoDesconto);
 
@@ -89,10 +97,10 @@ function validarFormulario() {
     valido = false;
     primeiroInvalido = primeiroInvalido || campoCategoria;
   }
-  if (ambiente.length < 2) {
-    mostrarErro(campoAmbiente, "erro-ambiente", "Informe o ambiente com pelo menos 2 caracteres.");
+  if (especie.length < 2) {
+    mostrarErro(campoEspecie, "erro-especie", "Informe a espécie com pelo menos 2 caracteres.");
     valido = false;
-    primeiroInvalido = primeiroInvalido || campoAmbiente;
+    primeiroInvalido = primeiroInvalido || campoEspecie;
   }
   if (!Number.isFinite(preco) || preco < 0) {
     mostrarErro(campoPreco, "erro-preco", "Informe um preço maior ou igual a zero.");
@@ -109,11 +117,12 @@ function validarFormulario() {
     primeiroInvalido.focus();
     return null;
   }
-  return { nome: nome, categoria: categoria, ambiente: ambiente, preco: preco, desconto: desconto };
+  return { nome: nome, categoria: categoria, especie: especie, preco: preco, desconto: desconto };
 }
 
 // ---------- Busca e filtro ----------
 
+// busca e categoria juntas. o filter cria um array novo e o original não muda
 function obterProdutosFiltrados() {
   const termo = campoBusca.value.trim().toLowerCase();
   const categoria = filtroCategoria.value;
@@ -137,6 +146,7 @@ function criarLinhaCard(rotulo, valor) {
   return linha;
 }
 
+// monta o card de um produto com createElement, textContent e append
 function criarCard(produto) {
   const coluna = document.createElement("div");
   coluna.className = "col";
@@ -181,7 +191,7 @@ function criarCard(produto) {
   corpo.append(
     titulo,
     criarLinhaCard("Categoria", produto.categoria),
-    criarLinhaCard("Ambiente indicado", produto.ambiente),
+    criarLinhaCard("Espécie indicada", produto.especie),
     precoOriginal,
     criarLinhaCard("Desconto", produto.desconto + "%"),
     precoFinal,
@@ -192,15 +202,17 @@ function criarCard(produto) {
   return coluna;
 }
 
+// total e brinquedos contam o array todo, só o exibidos usa a lista filtrada
 function atualizarContadores(exibidos) {
-  const ornamentais = produtos.filter(function (p) {
-    return p.categoria === "Ornamentais";
+  const brinquedos = produtos.filter(function (p) {
+    return p.categoria === "Brinquedos";
   });
   document.getElementById("contador-total").textContent = "Total cadastrado: " + produtos.length;
   document.getElementById("contador-exibidos").textContent = "Exibidos: " + exibidos;
-  document.getElementById("contador-ornamentais").textContent = "Produtos ornamentais: " + ornamentais.length;
+  document.getElementById("contador-brinquedos").textContent = "Brinquedos disponíveis: " + brinquedos.length;
 }
 
+// limpa a lista uma vez (replaceChildren) e monta de novo, por isso não duplica
 function atualizarCatalogo() {
   const filtrados = obterProdutosFiltrados();
   listaProdutos.replaceChildren();
@@ -222,6 +234,7 @@ function atualizarCatalogo() {
 
 // ---------- Cadastro e edição ----------
 
+// volta o formulário pro modo de cadastro (limpa tudo)
 function entrarModoCadastro() {
   idEmEdicao = null;
   formulario.reset();
@@ -233,6 +246,7 @@ function entrarModoCadastro() {
   tituloFormulario.textContent = "Cadastrar produto";
 }
 
+// preenche o formulário com o produto escolhido e entra no modo de edição
 function iniciarEdicao(id) {
   let produtoEscolhido = null;
   for (const produto of produtos) {
@@ -246,7 +260,7 @@ function iniciarEdicao(id) {
   idEmEdicao = id;
   campoNome.value = produtoEscolhido.nome;
   campoCategoria.value = produtoEscolhido.categoria;
-  campoAmbiente.value = produtoEscolhido.ambiente;
+  campoEspecie.value = produtoEscolhido.especie;
   campoPreco.value = produtoEscolhido.preco;
   campoDesconto.value = produtoEscolhido.desconto;
   limparErros();
@@ -263,18 +277,20 @@ function iniciarEdicao(id) {
   campoNome.focus();
 }
 
+// quando envia o formulário: valida e depois cadastra ou salva a edição
 formulario.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const dados = validarFormulario();
   if (dados === null) {
     return;
   }
+  // tá editando: muda só o produto com esse id
   if (idEmEdicao !== null) {
     for (const produto of produtos) {
       if (produto.id === idEmEdicao) {
         produto.nome = dados.nome;
         produto.categoria = dados.categoria;
-        produto.ambiente = dados.ambiente;
+        produto.especie = dados.especie;
         produto.preco = dados.preco;
         produto.desconto = dados.desconto;
       }
@@ -282,11 +298,12 @@ formulario.addEventListener("submit", function (evento) {
     entrarModoCadastro();
     mostrarAviso("Produto atualizado com sucesso.", "success");
   } else {
+    // tá cadastrando: coloca o produto novo no array
     produtos.push({
       id: proximoId,
       nome: dados.nome,
       categoria: dados.categoria,
-      ambiente: dados.ambiente,
+      especie: dados.especie,
       preco: dados.preco,
       desconto: dados.desconto
     });
@@ -298,11 +315,13 @@ formulario.addEventListener("submit", function (evento) {
   campoNome.focus();
 });
 
+// cancelar edição: sai do modo de edição sem mudar o produto
 botaoCancelarEdicao.addEventListener("click", function () {
   entrarModoCadastro();
   mostrarAviso("Edição cancelada. Nada foi alterado.", "warning");
 });
 
+// mostra/oculta o formulário com a classe d-none (o que foi digitado fica lá)
 botaoAlternar.addEventListener("click", function () {
   areaFormulario.classList.toggle("d-none");
   const oculto = areaFormulario.classList.contains("d-none");
@@ -312,6 +331,7 @@ botaoAlternar.addEventListener("click", function () {
 
 // ---------- Exclusão ----------
 
+// abre o modal do bootstrap mostrando o nome do produto
 function abrirModalExclusao(id) {
   for (const produto of produtos) {
     if (produto.id === id) {
@@ -322,6 +342,7 @@ function abrirModalExclusao(id) {
   bootstrap.Modal.getOrCreateInstance(modalExclusao).show();
 }
 
+// confirmou: tira só o produto desse id usando filter
 botaoConfirmarExclusao.addEventListener("click", function () {
   produtos = produtos.filter(function (produto) {
     return produto.id !== idParaExcluir;
@@ -335,9 +356,11 @@ botaoConfirmarExclusao.addEventListener("click", function () {
   atualizarCatalogo();
 });
 
-// ---------- Busca e filtra ----------
+// ---------- Busca e filtro ----------
 
+// busca atualiza enquanto digita (input) e o filtro quando muda (change)
 campoBusca.addEventListener("input", atualizarCatalogo);
 filtroCategoria.addEventListener("change", atualizarCatalogo);
 
+// mostra os produtos iniciais quando a página abre
 atualizarCatalogo();

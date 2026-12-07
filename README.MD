@@ -1,8 +1,8 @@
 # Pet Shop Patas e Companhia — Catálogo dinâmico
 
-**Repositório:** COLE_AQUI_O_LINK_DO_REPOSITORIO
+**Repositório:** https://github.com/marcusviniciuslacerda/PET-SHOP-PATAS-E-COMPANHIA
 
-**Integrantes:** NOME 1 e NOME 2
+**Integrantes:** joão vitor e marcus vinicius
 
 ## Objetivo e como abrir
 Catálogo de página única para um pet shop: cadastrar, editar, excluir, buscar e filtrar produtos.
@@ -19,10 +19,6 @@ Navbar recolhível, container e grid, formulários, buttons, cards, alerts e mod
 ## Campo específico e contador
 - Campo: **Espécie indicada** (propriedade `especie`).
 - Contador: **Brinquedos disponíveis: N** (conta a categoria Brinquedos no array completo).
-
-## Participação de cada integrante
-- NOME 1: (descreva)
-- NOME 2: (descreva)
 
 ## Limitações conhecidas
 Sem persistência: ao atualizar a página, os dados voltam aos quatro registros iniciais.
